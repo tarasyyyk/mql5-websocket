@@ -102,9 +102,20 @@ protected:
         uchar buffer[];
         int read = 0;
         int cursor = 0;
+        
+        // Adding a time limit
+        const uint startTime = GetTickCount();
+        const uint maxWaitMs = 5000;
 
         do
         {
+            // Checking for timeout
+            if (GetTickCount() - startTime > maxWaitMs)
+            {
+                Print("⚠️ readPacketFromNet timeout after ", maxWaitMs, " ms");
+                break;
+            }
+            
             read = socket.read(buffer);
             if (read > 0)
             {
